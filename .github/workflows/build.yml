@@ -1,0 +1,32 @@
+name: Build AnGiang MBTiles
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Vietnam OSM
+        run: |
+          wget https://download.geofabrik.de/asia/vietnam-latest.osm.pbf
+
+      - name: Build MBTiles
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}:/data \
+            ghcr.io/onthegomap/planetiler:latest \
+            --download=false \
+            --area=An_Giang \
+            --osm-path=/data/vietnam-latest.osm.pbf \
+            --output=/data/AnGiang_Ultra.mbtiles
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnGiang_Ultra
+          path: AnGiang_Ultra.mbtiles
